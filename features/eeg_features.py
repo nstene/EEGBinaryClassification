@@ -35,10 +35,10 @@ class EEGFeatures:
 
     def transform(self, data):
         for epoch in data:
-            epoch['data'] = epoch['data'][self.chan_mask, :]
+            epoch['processed_data'] = epoch['data'][self.chan_mask, :]
 
         for epoch in data:
-            X = epoch['data']
+            X = epoch['processed_data']
 
             alpha = self.band_power(X, self.alpha_band)
             beta = self.band_power(X, self.beta_band)

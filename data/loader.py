@@ -4,16 +4,25 @@ import numpy as np
 import random
 
 import mne
+import kagglehub
 
 OPEN_CAT = 0
 CLOSE_CAT = 1
 
 class Loader:
-    def __init__(self, subjects_folder_path: str):
+    def __init__(self, dataset_path: str=None):
+        if not dataset_path:
+            dataset_path = kagglehub.dataset_download("brianleung2020/eeg-motor-movementimagery-dataset")
+
+        if not os.path.isdir(dataset_path):
+            raise FileNotFoundError("Provided dataset path does not exist.")
+
         self.training_split = 0.8  # Use 80% of dataset subjects for training, 20% for testing
-        self.subjects_folder_path = subjects_folder_path
+        self.subjects_folder_path = os.path.join(dataset_path, 'files')
+
         self.training_subjects = None
         self.testing_subjects = None
+        self.all_subjects = None
         self.fs = None
 
         self._set_subjects()
@@ -30,6 +39,7 @@ class Loader:
         n_subs_training = int(np.ceil(self.training_split * n_subs))
         self.training_subjects = subject_paths[:n_subs_training]
         self.testing_subjects = subject_paths[n_subs_training:]
+        self.all_subjects = subject_paths
 
     def _extract_data_from_sub_path(self, sub_path: str):
         sub_code = sub_path.split('\\')[-1]
@@ -89,7 +99,6 @@ class Loader:
         for sub_path in self.training_subjects:
             subject_epochs = self._extract_data_from_sub_path(sub_path)
             epochs.extend(subject_epochs)
-
         return epochs
 
     def get_testing_data(self):
@@ -97,5 +106,11 @@ class Loader:
         for sub_path in self.testing_subjects:
             subject_epochs = self._extract_data_from_sub_path(sub_path)
             epochs.extend(subject_epochs)
+        return epochs
 
+    def get_all_data(self):
+        epochs = []
+        for sub_path in self.all_subjects:
+            subject_epochs = self._extract_data_from_sub_path(sub_path)
+            epochs.extend(subject_epochs)
         return epochs

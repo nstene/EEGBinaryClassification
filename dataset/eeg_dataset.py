@@ -12,7 +12,7 @@ class EEGDataset(Dataset):
         sample = self.data_list[idx]
 
         # Features
-        x = sample["features"]  # shape (8chans * 6feats,)
+        x = sample["features"]
         x = torch.tensor(x, dtype=torch.float32)
 
         # Label
